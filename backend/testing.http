@@ -1,0 +1,855 @@
+@baseUrl = http://localhost:3000
+@karcisMotor = PK-08BD5159830A9256
+@karcisMobil = PK-DB86EE7FFE323CB0
+
+# Isi password login terlebih dahulu. Jangan ulang POST lama tanpa tujuan.
+# Token diambil dari respons login terakhir pada file ini.
+
+### 1. Cek server
+GET {{baseUrl}}/api/health
+
+### 2. Login Admin
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin202654321"
+}
+
+### LOGIN PETUGAS
+# @name loginPetugas
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "petugas",
+  "password": "petugas202601"
+}
+
+### LOGIN OWNER
+# @name loginOwner
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "owner",
+  "password": "owner2026543210"
+}
+
+### 3. Melihat semua user
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### TEST POST - Menambahkan User
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_lengkap": "kim ehsan",
+  "username": "ehsankim00",
+  "password": "PASSWORD_USER_PERCOBAAN",
+  "role": "petugas",
+  "status_aktif": true
+}
+
+### TEST GET DETAIL USER
+GET {{baseUrl}}/api/users/5
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### TEST PUT - Mengubah Data User
+PUT {{baseUrl}}/api/users/5
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_lengkap": "Kim Ehsan Pratama",
+  "username": "ehsankim00",
+  "role": "petugas"
+}
+
+### TEST DELETE - Menonaktifkan User
+DELETE {{baseUrl}}/api/users/5
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### CEK STATUS SETELAH DELETE
+GET {{baseUrl}}/api/users/5
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### TEST AKSES PETUGAS KE CRUD USER
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### POST TARIF MOTOR
+POST {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "jenis_kendaraan": "motor",
+  "tarif_per_jam": 3000
+}
+
+### POST TARIF MOBIL
+POST {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "jenis_kendaraan": "mobil",
+  "tarif_per_jam": 5000
+}
+
+### GET SEMUA TARIF
+GET {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### HASIL CRUD USER
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### HASIL CRUD TARIF
+GET {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### GET SEMUA AREA PARKIR
+GET {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### POST AREA MOTOR
+POST {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_area": "Area Motor",
+  "kapasitas": 50
+}
+
+### POST AREA MOBIL
+POST {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_area": "Area Mobil",
+  "kapasitas": 30
+}
+
+### GET DETAIL AREA
+GET {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### PUT AREA MOTOR
+PUT {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_area": "Area Motor",
+  "kapasitas": 60
+}
+
+### POST AREA PERCOBAAN
+POST {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_area": "Area Percobaan",
+  "kapasitas": 10
+}
+
+### DELETE AREA PERCOBAAN
+DELETE {{baseUrl}}/api/area-parkir/3
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### GET SEMUA KENDARAAN
+GET {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### POST KENDARAAN MOTOR
+POST {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 1234 ABC",
+  "jenis_kendaraan": "motor",
+  "warna": "Hitam"
+}
+
+### POST KENDARAAN MOBIL
+POST {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 5678 XYZ",
+  "jenis_kendaraan": "mobil",
+  "warna": "Putih"
+}
+
+### GET DETAIL KENDARAAN
+GET {{baseUrl}}/api/kendaraan/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### PUT KENDARAAN
+PUT {{baseUrl}}/api/kendaraan/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "warna": "Merah"
+}
+
+### POST KENDARAAN PERCOBAAN
+POST {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 9999 TST",
+  "jenis_kendaraan": "motor",
+  "warna": "Biru"
+}
+
+### DELETE KENDARAAN PERCOBAAN
+DELETE {{baseUrl}}/api/kendaraan/3
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### TEST HAK AKSES PETUGAS
+GET {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET SLOT PARKIR MOTOR
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET SLOT PARKIR MOBIL
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=mobil
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### POST PARKIR MASUK MOTOR
+POST {{baseUrl}}/api/transaksi/masuk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 4321 MTR",
+  "jenis_kendaraan": "motor",
+  "warna": "Hitam",
+  "nomor_slot": 1
+}
+
+### CEK SLOT MOTOR SETELAH MASUK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### POST PARKIR MASUK MOBIL
+POST {{baseUrl}}/api/transaksi/masuk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 5678 MBL",
+  "jenis_kendaraan": "mobil",
+  "warna": "Putih",
+  "nomor_slot": 1
+}
+
+### GET DATA KARCIS MOTOR
+GET {{baseUrl}}/api/transaksi/karcis/{{karcisMotor}}
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET DATA KARCIS MOBIL
+GET {{baseUrl}}/api/transaksi/karcis/{{karcisMobil}}
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET BIAYA PARKIR MOTOR
+GET {{baseUrl}}/api/transaksi/karcis/{{karcisMotor}}/biaya
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET BIAYA PARKIR MOBIL
+GET {{baseUrl}}/api/transaksi/karcis/{{karcisMobil}}/biaya
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### TEST PEMBAYARAN GAGAL - TANPA TITIK
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": "5000"
+}
+
+### TEST PEMBAYARAN GAGAL - KOMA
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": "5,000"
+}
+
+### TEST PEMBAYARAN GAGAL - KELEBIHAN NOMINAL
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": "50.000"
+}
+
+### TEST PEMBAYARAN GAGAL - NOMINAL KURANG
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": "4.000"
+}
+
+### TEST PEMBAYARAN GAGAL - INPUT KOSONG
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": ""
+}
+
+### POST PEMBAYARAN BERHASIL MOTOR
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMotor}}",
+  "nominal_bayar": "3.000"
+}
+
+### POST PEMBAYARAN BERHASIL MOBIL
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}",
+  "nominal_bayar": "5.000"
+}
+
+### GET STRUK PARKIR MOTOR
+GET {{baseUrl}}/api/transaksi/1/struk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### GET STRUK PARKIR MOBIL
+GET {{baseUrl}}/api/transaksi/2/struk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### POST PARKIR KELUAR MOTOR
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMotor}}"
+}
+
+### POST PARKIR KELUAR MOBIL
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMobil}}"
+}
+
+### CEK SLOT MOTOR SETELAH KELUAR
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### CEK SLOT MOBIL SETELAH KELUAR
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=mobil
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### TEST KARCIS SUDAH DIGUNAKAN
+GET {{baseUrl}}/api/transaksi/karcis/{{karcisMotor}}
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### TEST PARKIR KELUAR DUA KALI
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMotor}}"
+}
+
+### TEST PEMBAYARAN KARCIS SUDAH SELESAI
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{karcisMotor}}",
+  "nominal_bayar": "3.000"
+}
+
+### TEST NOMOR KARCIS TIDAK DITEMUKAN
+GET {{baseUrl}}/api/transaksi/karcis/PK-0000000000000000
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### TEST FORMAT KARCIS SALAH
+GET {{baseUrl}}/api/transaksi/karcis/12345
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### TEST TRANSAKSI TANPA TOKEN
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+
+### TEST AKSES TRANSAKSI ADMIN
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### TEST AKSES TRANSAKSI OWNER
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+### 31. POST PARKIR MASUK - TEST BELUM LUNAS
+# Target: 201 Created
+# @name masukPercobaan
+POST {{baseUrl}}/api/transaksi/masuk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 9876 TST",
+  "jenis_kendaraan": "motor",
+  "warna": "Biru",
+  "nomor_slot": 1
+}
+
+
+### 32. TEST CETAK STRUK SEBELUM BAYAR
+# Target: 400 Bad Request
+GET {{baseUrl}}/api/transaksi/{{masukPercobaan.response.body.$.data.id_parkir}}/struk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 33. TEST PARKIR KELUAR SEBELUM BAYAR
+# Target: 400 Bad Request
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukPercobaan.response.body.$.data.nomor_karcis}}"
+}
+
+
+### 34. TEST SLOT KENDARAAN BELUM LUNAS
+# Target: 200 OK - Slot M01 tetap terisi
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 35. GET BIAYA PARKIR PERCOBAAN
+# Target: 200 OK
+# @name biayaPercobaan
+GET {{baseUrl}}/api/transaksi/karcis/{{masukPercobaan.response.body.$.data.nomor_karcis}}/biaya
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 36. POST PEMBAYARAN PERCOBAAN
+# Target: 200 OK
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukPercobaan.response.body.$.data.nomor_karcis}}",
+  "nominal_bayar": "{{biayaPercobaan.response.body.$.data.format_biaya}}"
+}
+
+
+### 37. TEST PEMBAYARAN DUA KALI
+# Target: 409 Conflict
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukPercobaan.response.body.$.data.nomor_karcis}}",
+  "nominal_bayar": "{{biayaPercobaan.response.body.$.data.format_biaya}}"
+}
+
+
+### 38. GET STRUK PERCOBAAN SETELAH LUNAS
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/{{masukPercobaan.response.body.$.data.id_parkir}}/struk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 39. POST PARKIR KELUAR PERCOBAAN
+# Target: 200 OK
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukPercobaan.response.body.$.data.nomor_karcis}}"
+}
+
+
+### 40. CEK SLOT SETELAH TRANSAKSI PERCOBAAN SELESAI
+# Target: 200 OK - Slot M01 kembali kosong
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### 41. GET SEMUA AREA PARKIR
+# Target: 200 OK
+GET {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 42. TEST GANTI NAMA AREA MOTOR
+# Target: 409 Conflict
+PUT {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nama_area": "Area Motor Baru"
+}
+
+
+### 43. TEST TAMBAH KAPASITAS MOTOR
+# Target: 200 OK
+PUT {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "kapasitas": 65
+}
+
+
+### 44. GET DETAIL AREA SETELAH UPDATE
+# Target: 200 OK
+GET {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 45. CEK SLOT MOTOR SETELAH UPDATE AREA
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### PERBAIKAN - KEMBALIKAN KAPASITAS MOTOR
+PUT {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "kapasitas": 65
+}
+
+
+### 46. POST PARKIR MASUK SLOT M50
+# Target: 201 Created
+# @name masukSlotTinggi
+POST {{baseUrl}}/api/transaksi/masuk
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "plat_nomor": "B 7654 SLT",
+  "jenis_kendaraan": "motor",
+  "warna": "Biru",
+  "nomor_slot": 50
+}
+
+
+### 47. CEK SLOT M50 TERISI
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 48. TEST KURANGI KAPASITAS MENJADI 40
+# Target: 409 Conflict
+PUT {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "kapasitas": 40
+}
+
+### 49. CEK KAPASITAS TIDAK BERUBAH
+# Target: 200 OK
+GET {{baseUrl}}/api/area-parkir/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 50. GET BIAYA PARKIR SLOT M50
+# Target: 200 OK
+# @name biayaSlotTinggi
+GET {{baseUrl}}/api/transaksi/karcis/{{masukSlotTinggi.response.body.$.data.nomor_karcis}}/biaya
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+### 51. POST PEMBAYARAN SLOT M50
+# Target: 200 OK
+POST {{baseUrl}}/api/transaksi/pembayaran
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukSlotTinggi.response.body.$.data.nomor_karcis}}",
+  "nominal_bayar": "{{biayaSlotTinggi.response.body.$.data.format_biaya}}"
+}
+
+### 52. POST PARKIR KELUAR SLOT M50
+# Target: 200 OK
+POST {{baseUrl}}/api/transaksi/keluar
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nomor_karcis": "{{masukSlotTinggi.response.body.$.data.nomor_karcis}}"
+}
+
+### 53. CEK SLOT M50 KEMBALI KOSONG
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+# ==========================================
+# SPRINT 3 - PENGUJIAN INTEGRASI AKHIR
+# ==========================================
+
+### 54. CEK SERVER
+# Target: 200 OK
+GET {{baseUrl}}/api/health
+
+
+### 55. CEK CRUD USER - ADMIN
+# Target: 200 OK
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 56. CEK CRUD TARIF - ADMIN
+# Target: 200 OK
+GET {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 57. CEK CRUD AREA - ADMIN
+# Target: 200 OK
+GET {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 58. CEK CRUD KENDARAAN - ADMIN
+# Target: 200 OK
+GET {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 59. CEK LOG AKTIVITAS - ADMIN
+# Target: 200 OK
+GET {{baseUrl}}/api/log-aktivitas
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 60. CEK SLOT MOTOR - PETUGAS
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 61. CEK SLOT MOBIL - PETUGAS
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=mobil
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 62. TEST PETUGAS TIDAK BOLEH CRUD USER
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 63. TEST ADMIN TIDAK BOLEH TRANSAKSI
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 64. TEST OWNER TIDAK BOLEH CRUD AREA
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+# ==========================================
+# SPRINT 4 - LAPORAN OWNER
+# ==========================================
+
+### 65. GET REKAP SELURUH TRANSAKSI
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 66. GET REKAP BERDASARKAN PERIODE
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/rekap?tanggal_mulai=2026-11-01&tanggal_selesai=2026-11-30
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 67. GET DAFTAR SEMUA TRANSAKSI
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/transaksi
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 68. GET DAFTAR TRANSAKSI NOVEMBER
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/transaksi?tanggal_mulai=2026-11-01&tanggal_selesai=2026-11-30
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 69. GET DAFTAR TRANSAKSI HALAMAN 1
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/transaksi?page=1&limit=5
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 70. GET DETAIL TRANSAKSI
+# Target: 200 OK jika ID 1 adalah transaksi selesai
+GET {{baseUrl}}/api/laporan/transaksi/1
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 71. TEST TANGGAL TIDAK VALID
+# Target: 400 Bad Request
+GET {{baseUrl}}/api/laporan/rekap?tanggal_mulai=2026-11-31&tanggal_selesai=2026-12-05
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 72. TEST PERIODE TERBALIK
+# Target: 400 Bad Request
+GET {{baseUrl}}/api/laporan/rekap?tanggal_mulai=2026-12-31&tanggal_selesai=2026-11-01
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 73. TEST LAPORAN TANPA TOKEN
+# Target: 401 Unauthorized
+GET {{baseUrl}}/api/laporan/rekap
+
+
+### 74. TEST PETUGAS AKSES LAPORAN
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 75. TEST ADMIN AKSES LAPORAN
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### VERIFIKASI LAPORAN OWNER
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+# ==========================================
+# SPRINT 4 - PENGUJIAN INTEGRASI AKHIR
+# ==========================================
+
+### 76. CEK SERVER
+# Target: 200 OK
+GET {{baseUrl}}/api/health
+
+
+### 77. CEK CRUD USER
+# Target: 200 OK
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 78. CEK CRUD TARIF
+# Target: 200 OK
+GET {{baseUrl}}/api/tarif
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 79. CEK CRUD AREA PARKIR
+# Target: 200 OK
+GET {{baseUrl}}/api/area-parkir
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 80. CEK CRUD KENDARAAN
+# Target: 200 OK
+GET {{baseUrl}}/api/kendaraan
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 81. CEK LOG AKTIVITAS
+# Target: 200 OK
+GET {{baseUrl}}/api/log-aktivitas
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 82. CEK SLOT MOTOR
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 83. CEK SLOT MOBIL
+# Target: 200 OK
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=mobil
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 84. CEK REKAP OWNER
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 85. CEK DAFTAR TRANSAKSI OWNER
+# Target: 200 OK
+GET {{baseUrl}}/api/laporan/transaksi
+Authorization: Bearer {{loginOwner.response.body.$.token}}
+
+
+### 86. PETUGAS TIDAK BOLEH AKSES LAPORAN
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginPetugas.response.body.$.token}}
+
+
+### 87. ADMIN TIDAK BOLEH AKSES LAPORAN
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/laporan/rekap
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### 88. OWNER TIDAK BOLEH AKSES TRANSAKSI
+# Target: 403 Forbidden
+GET {{baseUrl}}/api/transaksi/slot?jenis_kendaraan=motor
+Authorization: Bearer {{loginOwner.response.body.$.token}}
