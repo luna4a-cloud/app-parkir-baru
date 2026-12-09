@@ -1,27 +1,14 @@
-import { Bell, UserCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
-
-function Navbar({ role = 'admin' }) {
-  return (
-    <header className="navbar">
-      <div>
-        <h3>Dashboard</h3>
-        <p>Sistem Informasi ParkirKu</p>
-      </div>
-
-      <div className="navbar-user">
-        <Bell size={20} />
-
-        <div className="user-info">
-          <UserCircle size={28} />
-          <div>
-            <strong>{role.toUpperCase()}</strong>
-            <span>Pengguna ParkirKu</span>
-          </div>
+export default function Navbar({ title }) {
+    const { user, logout } = useAuth();
+    return <header>
+        <div><span className="muted small">GateFlow / {user.role}</span><h1>{title}</h1></div>
+        <div className="profile">
+            <span className="avatar">{user.nama_lengkap?.[0]}</span>
+            <div><b>{user.nama_lengkap}</b><small>{user.role}</small></div>
+            <button className="secondary" onClick={() => logout().catch(() => {
+    })}>Keluar</button>
         </div>
-      </div>
-    </header>
-  );
+    </header>;
 }
-
-export default Navbar;

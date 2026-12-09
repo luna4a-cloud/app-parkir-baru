@@ -1,22 +1,9 @@
-
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import './DashboardLayout.css';
-
-function DashboardLayout({ children, role = 'admin' }) {
-  return (
-    <div className="dashboard-layout">
-      <Sidebar role={role} />
-
-      <div className="dashboard-main">
-        <Navbar role={role} />
-
-        <main className="dashboard-content">
-          {children}
-        </main>
-      </div>
-    </div>
-  );
+export default function DashboardLayout({ title, children }) {
+    return <div className="shell">
+        <Sidebar />
+        <main className="workspace"><Navbar title={title}/>{children}</main>
+    </div>;
 }
-
-export default DashboardLayout;

@@ -1,55 +1,19 @@
-import './Sidebar.css';
-import { Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Car, Receipt, FileText, MapPin, History, LogOut } from 'lucide-react';
-
-function Sidebar({ role = 'admin' }) {
-  const menus = {
-    admin: [
-      { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-      { label: 'Kelola User', path: '/admin/users', icon: Users },
-      { label: 'Tarif Parkir', path: '/admin/tarif', icon: Receipt },
-      { label: 'Area Parkir', path: '/admin/area', icon: MapPin },
-      { label: 'Kendaraan', path: '/admin/kendaraan', icon: Car },
-      { label: 'Log Aktivitas', path: '/admin/log', icon: History },
-    ],
-    petugas: [
-      { label: 'Dashboard', path: '/petugas', icon: LayoutDashboard },
-      { label: 'Transaksi', path: '/petugas/transaksi', icon: Receipt },
-      { label: 'Cetak Struk', path: '/petugas/struk', icon: FileText },
-    ],
-    owner: [
-      { label: 'Dashboard', path: '/owner', icon: LayoutDashboard },
-      { label: 'Rekap Transaksi', path: '/owner/rekap', icon: FileText },
-    ],
-  };
-
-  return (
-    <aside className="sidebar">
-      <h2>ParkirKu</h2>
-
-      <p className="sidebar-role">
-        {role.toUpperCase()}
-      </p>
-
-      <nav>
-        {menus[role].map((menu) => {
-          const Icon = menu.icon;
-
-          return (
-            <Link key={menu.path} to={menu.path}>
-              <Icon size={18} />
-              <span>{menu.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      <button className="logout-button">
-        <LogOut size={18} />
-        Logout
-      </button>
-    </aside>
-  );
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import "./Sidebar.css";
+export const menus = { 
+    "admin": [["Dashboard", ""], ["Pengguna", "users"], ["Tarif", "tarif"], ["Area parkir", "area"], ["Kendaraan", "kendaraan"], ["Log aktivitas", "log"]], 
+    "petugas": [["Dashboard", ""], ["Parkir masuk", "masuk"], ["Parkir keluar", "keluar"]], 
+    "owner": [["Dashboard", ""], ["Laporan", "rekap"]] 
+};
+export default function Sidebar() {
+    const { user } = useAuth();
+    return <aside>
+        <div className="brand"><span className="brandmark">G</span> GateFlow</div>
+        <p className="sidecaption">MANAJEMEN PARKIR</p>
+        <nav>
+            {menus[user.role].map(([name, path]) => <NavLink key={name} end to={"/" + user.role + (path ? "/" + path : "")}>{name}</NavLink>)}
+        </nav>
+        <div className="sidefoot">GateFlow / {user.role}</div>
+    </aside>;
 }
-
-export default Sidebar;

@@ -1,32 +1,316 @@
 
 .owner-dashboard {
-  padding: 30px;
-  font-family: Arial, sans-serif;
-  background-color: #f1f5f9;
-  min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 30px;
 }
 
-.owner-dashboard h1 {
-  color: #1e3a8a;
-  margin-bottom: 10px;
+/* Sambutan Owner */
+
+.owner-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 32px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #365440, #507252);
+    color: #ffffff;
 }
 
-.owner-dashboard p {
-  color: #64748b;
-  margin-bottom: 25px;
+.owner-welcome span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #dce8d9;
 }
 
-.owner-menu {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.owner-welcome h2 {
+    margin: 12px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
 }
 
-.owner-menu li {
-  padding: 14px;
-  margin-bottom: 10px;
-  background: #eff6ff;
-  border-radius: 8px;
-  color: #334155;
+.owner-welcome p {
+    margin: 0;
+    font-size: 14px;
+    color: #e4ede2;
+    line-height: 1.6;
+}
+
+.owner-report-button {
+    background: #ffffff;
+    color: #365440;
+    padding: 13px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Statistik Utama */
+
+.owner-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.owner-stat-card {
+    background: #ffffff;
+    border: 1px solid #dce4d9;
+    border-radius: 12px;
+    padding: 22px;
+    border-top: 4px solid #507252;
+    box-shadow: 0 3px 12px rgba(54, 84, 64, 0.04);
+}
+
+.owner-stat-card p {
+    color: #68776c;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.owner-stat-card h2 {
+    color: #365440;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.owner-stat-card small {
+    color: #879387;
+    font-size: 11px;
+}
+
+/* Panel Grafik */
+
+.owner-chart-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+}
+
+.owner-panel {
+    background: #ffffff;
+    border: 1px solid #dce4d9;
+    border-radius: 12px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.owner-panel h2 {
+    color: #365440;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.owner-description {
+    color: #879387;
+    font-size: 12px;
+    margin-bottom: 24px;
+}
+
+/* Grafik Pendapatan */
+
+.owner-income {
+    margin: 28px 0;
+}
+
+.owner-income-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.owner-progress {
+    height: 18px;
+    background: #edf2eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.owner-progress-motor,
+.owner-progress-mobil {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.owner-progress-motor {
+    background: #507252;
+}
+
+.owner-progress-mobil {
+    background: #b8cbb5;
+}
+
+.owner-income-total {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px;
+    margin-top: 32px;
+    background: #f3f5f0;
+    border-radius: 10px;
+    color: #365440;
+}
+
+/* Diagram Kendaraan */
+
+.owner-donut {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px auto;
+}
+
+.owner-donut-center {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.owner-donut-center strong {
+    font-size: 34px;
+    color: #365440;
+}
+
+.owner-donut-center span {
+    font-size: 12px;
+    color: #68776c;
+}
+
+.owner-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 13px;
+}
+
+.owner-legend div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.owner-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.owner-dot.motor {
+    background: #507252;
+}
+
+.owner-dot.mobil {
+    background: #b8cbb5;
+}
+
+/* Transaksi Terbaru */
+
+.owner-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.owner-table-wrapper {
+    overflow-x: auto;
+}
+
+.owner-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.owner-table th {
+    background: #eaf0e8;
+    color: #365440;
+    text-align: left;
+    padding: 15px;
+    font-weight: 600;
+}
+
+.owner-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e5ebe3;
+    color: #526357;
+}
+
+.owner-table tbody tr:hover {
+    background: #f7f9f6;
+}
+
+.owner-status {
+    display: inline-block;
+    background: #e4efe2;
+    color: #507252;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.owner-error {
+    padding: 15px;
+    background: #f8e9e6;
+    color: #9c4036;
+    border-radius: 8px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .owner-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .owner-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .owner-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+    }
+
+    .owner-welcome h2 {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 480px) {
+    .owner-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .owner-panel {
+        padding: 16px;
+    }
+
+    .owner-section-header {
+        flex-direction: column;
+    }
 }

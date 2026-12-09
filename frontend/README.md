@@ -1,16 +1,12 @@
-# React + Vite
+# GateFlow — Frontend React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Node.js sesuai persyaratan Vite pada package.json. Jalankan `npm install` lalu `npm run dev`. Backend asli harus berjalan pada port 3000 dan MySQL aktif. Jika port API berbeda, salin .env.example menjadi .env dan ubah URL.
 
-Currently, two official plugins are available:
+## Uji manual Sprint 1–4
+- Login masing-masing role dengan akun database, refresh halaman, logout; coba URL role lain.
+- Admin: tambah, lihat, edit dan nonaktifkan pengguna; CRUD tarif, area dan kendaraan; lihat log. Coba ubah nama area yang dilindungi dan kurangi kapasitas di bawah slot aktif.
+- Petugas: pilih motor/mobil dan slot kosong, masuk, cetak karcis, cari karcis, cek biaya, bayar nominal persis format_biaya, cetak struk, keluar. Pastikan slot kosong kembali. Coba nominal salah, karcis salah, transaksi ulang. Tombol struk dan keluar hanya tampil setelah lunas.
+- Owner: rekap, filter tanggal, pagination, detail dan cetak laporan halaman aktif. Coba periode terbalik.
+- Validasi otorisasi, konflik dan transaksi tetap menjadi tanggung jawab backend. Tidak ada data dummy atau akun hardcoded.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Pengujian integrasi MySQL dan build belum dijalankan di lingkungan pembuatan ZIP.
