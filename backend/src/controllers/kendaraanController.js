@@ -12,6 +12,14 @@ const FIELDS = `
   id_user
 `;
 
+const READ_FIELDS = `k.id_kendaraan, k.plat_nomor, k.jenis_kendaraan, k.warna, k.id_user,
+  (SELECT COUNT(*) FROM tb_transaksi t WHERE t.id_kendaraan = k.id_kendaraan) AS jumlah_transaksi,
+  EXISTS(SELECT 1 FROM tb_transaksi t WHERE t.id_kendaraan = k.id_kendaraan AND t.status = 'masuk') AS sedang_parkir`;
+
+function formatKendaraan(row) {
+  return { ...row, jumlah_transaksi: Number(row.jumlah_transaksi), sedang_parkir: Boolean(Number(row.sedang_parkir)) };
+}
+
 // ==========================================
 // FUNGSI VALIDASI
 // ==========================================
@@ -156,22 +164,34 @@ async function getAllKendaraan(req, res, next) {
       });
     }
 
-    const [rows] = await pool.query(
-      `SELECT ${FIELDS}
-       FROM tb_kendaraan
-       ORDER BY id_kendaraan ASC
-       LIMIT ? OFFSET ?`,
-      [limit, offset]
+    const { q = "", jenis = "", status = "" } = req.query;
+    if (typeof q !== "string" || q.length > 30 ||
+        !["", "motor", "mobil"].includes(jenis) ||
+        !["", "masuk", "keluar", "belum"].includes(status)) {
+      return res.status(400).json({ message: "Filter kendaraan tidak valid" });
+    }
+    const conditions = [];
+    const params = [];
+    if (q.trim()) {
+      conditions.push("LOCATE(?, k.plat_nomor) > 0");
+      params.push(normalizePlat(q));
+    }
+    if (jenis) { conditions.push("k.jenis_kendaraan = ?"); params.push(jenis); }
+    const active = "EXISTS (SELECT 1 FROM tb_transaksi t WHERE t.id_kendaraan = k.id_kendaraan AND t.status = 'masuk')";
+    const history = "EXISTS (SELECT 1 FROM tb_transaksi t WHERE t.id_kendaraan = k.id_kendaraan)";
+    if (status === "masuk") conditions.push(active);
+    if (status === "keluar") conditions.push(`NOT ${active} AND ${history}`);
+    if (status === "belum") conditions.push(`NOT ${history}`);
+    const where = conditions.length ? "WHERE " + conditions.join(" AND ") : "";
+    const [rows] = await pool.execute(
+      `SELECT ${READ_FIELDS} FROM tb_kendaraan k ${where} ORDER BY k.id_kendaraan ASC LIMIT ? OFFSET ?`,
+      [...params, limit, offset]
     );
-
-    const [[count]] = await pool.query(
-      `SELECT COUNT(*) AS total
-       FROM tb_kendaraan`
-    );
+    const [[count]] = await pool.execute(`SELECT COUNT(*) AS total FROM tb_kendaraan k ${where}`, params);
 
     return res.status(200).json({
       message: "Data kendaraan berhasil diambil",
-      data: rows,
+      data: rows.map(formatKendaraan),
       pagination: {
         page,
         limit,
@@ -199,9 +219,9 @@ async function getKendaraanById(req, res, next) {
 
   try {
     const [rows] = await pool.execute(
-      `SELECT ${FIELDS}
-       FROM tb_kendaraan
-       WHERE id_kendaraan = ?`,
+      `SELECT ${READ_FIELDS}
+       FROM tb_kendaraan k
+       WHERE k.id_kendaraan = ?`,
       [id]
     );
 
@@ -213,7 +233,7 @@ async function getKendaraanById(req, res, next) {
 
     return res.status(200).json({
       message: "Detail kendaraan berhasil diambil",
-      data: rows[0]
+      data: formatKendaraan(rows[0])
     });
   } catch (error) {
     next(error);
@@ -221,89 +241,7 @@ async function getKendaraanById(req, res, next) {
 }
 
 // ==========================================
-// 3. TAMBAH KENDARAAN
-// POST /api/kendaraan
-// ==========================================
-
-async function createKendaraan(req, res, next) {
-  const validationError = validateKendaraan(
-    req.body
-  );
-
-  if (validationError) {
-    return res.status(400).json({
-      message: validationError
-    });
-  }
-
-  const platNomor = normalizePlat(
-    req.body.plat_nomor
-  );
-
-  const jenisKendaraan =
-    req.body.jenis_kendaraan;
-
-  const warna = req.body.warna.trim();
-
-  const idUser = req.user.id_user;
-
-  try {
-    // Mencegah plat nomor duplikat
-    const [existing] = await pool.execute(
-      `SELECT id_kendaraan
-       FROM tb_kendaraan
-       WHERE plat_nomor = ?
-       LIMIT 1`,
-      [platNomor]
-    );
-
-    if (existing.length > 0) {
-      return res.status(409).json({
-        message: "Plat nomor sudah terdaftar"
-      });
-    }
-
-    const [result] = await pool.execute(
-      `INSERT INTO tb_kendaraan
-       (plat_nomor, jenis_kendaraan, warna, id_user)
-       VALUES (?, ?, ?, ?)`,
-      [
-        platNomor,
-        jenisKendaraan,
-        warna,
-        idUser
-      ]
-    );
-
-    await catatLog(
-      idUser,
-      `Tambah kendaraan ${platNomor}`
-    );
-
-    return res.status(201).json({
-      message: "Kendaraan berhasil ditambahkan",
-      data: {
-        id_kendaraan: result.insertId,
-        plat_nomor: platNomor,
-        jenis_kendaraan: jenisKendaraan,
-        warna,
-        id_user: idUser
-      }
-    });
-  } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({
-        message: "Plat nomor sudah terdaftar"
-      });
-    }
-
-    next(error);
-  }
-}
-
-// ==========================================
-// 4. UBAH KENDARAAN
-// PUT /api/kendaraan/:id
+// UPDATE KENDARAAN
 // ==========================================
 
 async function updateKendaraan(req, res, next) {
@@ -479,103 +417,4 @@ async function updateKendaraan(req, res, next) {
   }
 }
 
-// ==========================================
-// 5. HAPUS KENDARAAN
-// DELETE /api/kendaraan/:id
-// ==========================================
-
-async function deleteKendaraan(req, res, next) {
-  const id = validId(req.params.id);
-
-  if (!id) {
-    return res.status(400).json({
-      message: "ID kendaraan tidak valid"
-    });
-  }
-
-  let connection;
-
-  try {
-    connection = await pool.getConnection();
-    await connection.beginTransaction();
-
-    const [existing] = await connection.execute(
-      `SELECT id_kendaraan, plat_nomor
-       FROM tb_kendaraan
-       WHERE id_kendaraan = ?
-       FOR UPDATE`,
-      [id]
-    );
-
-    if (existing.length === 0) {
-      await connection.rollback();
-
-      return res.status(404).json({
-        message: "Kendaraan tidak ditemukan"
-      });
-    }
-
-    // Cek riwayat transaksi kendaraan
-    const [transactions] = await connection.execute(
-      `SELECT id_parkir
-       FROM tb_transaksi
-       WHERE id_kendaraan = ?
-       LIMIT 1`,
-      [id]
-    );
-
-    if (transactions.length > 0) {
-      await connection.rollback();
-
-      return res.status(409).json({
-        message:
-          "Kendaraan tidak dapat dihapus karena sudah memiliki riwayat transaksi"
-      });
-    }
-
-    await connection.execute(
-      `DELETE FROM tb_kendaraan
-       WHERE id_kendaraan = ?`,
-      [id]
-    );
-
-    await connection.commit();
-
-    connection.release();
-    connection = null;
-
-    await catatLog(
-      req.user.id_user,
-      `Hapus kendaraan ${existing[0].plat_nomor}`
-    );
-
-    return res.status(200).json({
-      message: "Kendaraan berhasil dihapus"
-    });
-  } catch (error) {
-    if (connection) {
-      await connection.rollback().catch(() => {});
-    }
-
-    if (error.code === "ER_ROW_IS_REFERENCED_2") {
-      return res.status(409).json({
-        message:
-          "Kendaraan masih digunakan dalam transaksi parkir"
-      });
-    }
-
-    next(error);
-  } finally {
-    if (connection) {
-      connection.release();
-    }
-  }
-}
-
-module.exports = {
-  getAllKendaraan,
-  getKendaraanById,
-  createKendaraan,
-  updateKendaraan,
-  deleteKendaraan
-};
+module.exports = { getAllKendaraan, getKendaraanById, updateKendaraan };

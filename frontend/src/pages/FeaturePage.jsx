@@ -50,7 +50,7 @@ export default function FeaturePage({ name }) {
             Kendaraan: ['/kendaraan', 'id_kendaraan', [['plat_nomor'], ['jenis_kendaraan', ['motor', 'mobil']], ['warna']], ['plat_nomor', 'jenis_kendaraan', 'warna']] 
         };
         function table(rows, cols, actions = false) {
-            return `<div class="tablewrap"><table><thead><tr>${cols.map(k => `<th>${esc(label(k))}</th>`).join('')}${actions ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => `<tr>${cols.map(k => `<td>${esc(fmt(k, r[k]))}</td>`).join('')}${actions ? `<td><button class="secondary" data-edit="${i}">Edit</button> <button class="danger" data-del="${i}">${name === 'Pengguna' ? 'Nonaktifkan' : 'Hapus'}</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 1}" class="muted">Belum ada data.</td></tr>`}</tbody></table></div>`;
+            return `<div class="tablewrap"><table><thead><tr>${cols.map(k => `<th>${esc(label(k))}</th>`).join('')}${actions ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => `<tr>${cols.map(k => `<td>${esc(fmt(k, r[k]))}</td>`).join('')}${actions ? `<td><button class="secondary" data-edit="${i}">Edit</button> ${name === 'Pengguna' ? (Number(r.id_user) === Number(user.id_user) ? '' : `<button class="${r.status_aktif ? 'danger' : 'secondary'}" data-toggle="${i}">${r.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> ${r.bisa_hapus ? `<button class="danger" data-permanent="${i}">Hapus</button>` : ''}`) : `<button class="danger" data-del="${i}">Hapus</button>`}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 1}" class="muted">Belum ada data.</td></tr>`}</tbody></table></div>`;
         }
         function details(d) {
             return `<dl>${Object.entries(d || {}).filter(([k, v]) => typeof v !== 'object' || v === null).map(([k, v]) => `<div><dt>${esc(label(k))}</dt><dd>${esc(fmt(k, v))}</dd></div>`).join('')}</dl>`;
@@ -108,6 +108,28 @@ export default function FeaturePage({ name }) {
             };
             c.querySelector('#add').onclick = () => edit();
             c.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(rows[b.dataset.edit]));
+            c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+                const r = rows[b.dataset.toggle];
+                if (!confirm(r.status_aktif ? 'Nonaktifkan pengguna ini?' : 'Aktifkan pengguna ini?')) return;
+                b.disabled = true;
+                try {
+                    const result = await api(path + '/' + r[id], r.status_aktif ? 'DELETE' : 'PUT', r.status_aktif ? undefined : {status_aktif: true});
+                    await master(c, n, page);
+                    notice(document.querySelector('#msg'), result.message, true);
+                } catch (e) { notice(document.querySelector('#msg'), e.message); }
+                finally { b.disabled = false; }
+            });
+            c.querySelectorAll('[data-permanent]').forEach(b => b.onclick = async () => {
+                const r = rows[b.dataset.permanent];
+                if (!confirm('Hapus permanen akun ' + r.username + '? Data tidak dapat dikembalikan.')) return;
+                b.disabled = true;
+                try {
+                    const result = await api(path + '/' + r[id] + '/permanent', 'DELETE');
+                    await master(c, n, rows.length === 1 && page > 1 ? page - 1 : page);
+                    notice(document.querySelector('#msg'), result.message, true);
+                } catch (e) { notice(document.querySelector('#msg'), e.message); }
+                finally { b.disabled = false; }
+            });
             c.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
                 if (!confirm(n === 'Pengguna' ? 'Nonaktifkan pengguna ini?' : 'Hapus data ini?'))
                     return;
@@ -123,6 +145,64 @@ export default function FeaturePage({ name }) {
             c.querySelector('#prev').onclick = () => master(c, n, page - 1).catch(e => notice(document.querySelector('#msg'), e.message));
             c.querySelector('#next').onclick = () => master(c, n, page + 1).catch(e => notice(document.querySelector('#msg'), e.message));
         }
+        // Halaman khusus kendaraan admin; master data lain tetap memakai master().
+        async function kendaraan(c) {
+            c.innerHTML = `<article><div class="sectionhead"><div><h2>Data kendaraan</h2><p class="muted">Pantau kendaraan dan riwayat parkir.</p></div></div>
+                <form id="vehicle-filter"><label>Plat nomor<input name="q" maxlength="30" placeholder="Cari plat nomor"></label>
+                <label>Jenis<select name="jenis"><option value="">Semua jenis</option><option value="motor">Motor</option><option value="mobil">Mobil</option></select></label>
+                <label>Status<select name="status"><option value="">Semua status</option><option value="masuk">Sedang parkir</option><option value="keluar">Di luar area parkir</option><option value="belum">Belum pernah parkir</option></select></label>
+                <div class="actions"><button class="primary">Cari</button><button type="reset" class="secondary">Reset</button></div><div class="notice"></div></form>
+                <div id="vehicle-results"></div></article><dialog id="vehicle-dialog"></dialog>`;
+            const form = c.querySelector('#vehicle-filter'), out = c.querySelector('#vehicle-results'), dlg = c.querySelector('#vehicle-dialog');
+            let filters = '', request = 0;
+            const status = r => r.sedang_parkir ? 'Sedang parkir' : r.jumlah_transaksi ? 'Di luar area parkir' : 'Belum pernah parkir';
+            const feedback = (message, ok = false) => notice(form.querySelector('.notice'), message, ok);
+            async function load(page = 1) {
+                const current = ++request;
+                out.textContent = 'Memuat data kendaraan...';
+                let d;
+                try { d = await api('/kendaraan?page=' + page + '&limit=10' + filters); }
+                catch (e) { if (current === request) out.textContent = 'Gagal memuat data.'; throw e; }
+                if (!out.isConnected || current !== request) return;
+                const rows = d.data;
+                out.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Plat nomor</th><th>Jenis</th><th>Warna</th><th>Status</th><th>Transaksi</th><th>Aksi</th></tr></thead><tbody>${rows.map((r,i) => `<tr><td>${esc(r.plat_nomor)}</td><td>${esc(r.jenis_kendaraan)}</td><td>${esc(r.warna)}</td><td>${esc(status(r))}</td><td>${esc(r.jumlah_transaksi)}</td><td><button class="secondary" data-vehicle-edit="${i}" ${r.sedang_parkir ? 'disabled title="Kendaraan sedang parkir"' : ''}>Edit</button> <button class="secondary" data-vehicle-detail="${i}">Detail</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada data kendaraan.</td></tr>'}</tbody></table></div>
+                    <div class="pager"><button id="vehicle-prev" class="secondary" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><span>Halaman ${page} · ${esc(d.pagination.total)} kendaraan</span><button id="vehicle-next" class="secondary" ${page * d.pagination.limit >= d.pagination.total ? 'disabled' : ''}>Berikutnya</button></div>`;
+                async function show(index, editing) {
+                    const r = (await api('/kendaraan/' + rows[index].id_kendaraan)).data;
+                    if (!dlg.isConnected || dlg.open) return;
+                    if (!editing) {
+                        dlg.innerHTML = `<h2>Detail kendaraan</h2>${details({plat_nomor:r.plat_nomor, jenis_kendaraan:r.jenis_kendaraan, warna:r.warna, status:status(r), jumlah_transaksi:r.jumlah_transaksi})}<div class="actions"><button class="secondary" id="vehicle-close">Tutup</button></div>`;
+                        dlg.querySelector('#vehicle-close').onclick = () => dlg.close();
+                    } else {
+                        if (r.sedang_parkir) throw Error('Kendaraan sedang parkir dan tidak dapat diedit.');
+                        const fields = r.jumlah_transaksi ? [['warna']] : configs.Kendaraan[2];
+                        dlg.innerHTML = `<form id="vehicle-edit-form"><h2>Edit kendaraan</h2><p class="muted">${r.jumlah_transaksi ? 'Plat nomor dan jenis kendaraan tidak dapat diubah karena memiliki riwayat transaksi.' : 'Perbarui identitas kendaraan.'}</p>${fields.map(f => field(f,r)).join('')}<div class="notice"></div><div class="actions"><button type="button" class="secondary" id="vehicle-close">Batal</button><button class="primary">Simpan</button></div></form>`;
+                        dlg.querySelector('#vehicle-close').onclick = () => dlg.close();
+                        bind('vehicle-edit-form', async f => {
+                            const body = Object.fromEntries(f);
+                            for (const k of Object.keys(body)) if (String(body[k]) === String(r[k])) delete body[k];
+                            if (!Object.keys(body).length) { dlg.close(); return; }
+                            await api('/kendaraan/' + r.id_kendaraan, 'PUT', body);
+                            dlg.close();
+                            feedback('Data kendaraan berhasil diperbarui.', true);
+                            try { await load(page); } catch(e) { feedback('Data tersimpan, tetapi tabel gagal dimuat: ' + e.message); }
+                        });
+                    }
+                    dlg.showModal();
+                }
+                out.querySelectorAll('[data-vehicle-edit]').forEach(b => b.onclick = () => show(Number(b.dataset.vehicleEdit), true).catch(e => feedback(e.message)));
+                out.querySelectorAll('[data-vehicle-detail]').forEach(b => b.onclick = () => show(Number(b.dataset.vehicleDetail), false).catch(e => feedback(e.message)));
+                out.querySelector('#vehicle-prev').onclick = () => load(page-1).catch(e => feedback(e.message));
+                out.querySelector('#vehicle-next').onclick = () => load(page+1).catch(e => feedback(e.message));
+            }
+            bind('vehicle-filter', async f => {
+                filters = '&' + new URLSearchParams([...f].filter(([,v]) => v)).toString();
+                feedback('');
+                await load();
+            });
+            form.onreset = () => { filters = ''; feedback(''); load().catch(e => feedback(e.message)); };
+            await load();
+        }
         async function slots(c, kind) {
             const d = (await api('/transaksi/slot?jenis_kendaraan=' + kind)).data;
             return d;
@@ -131,6 +211,8 @@ export default function FeaturePage({ name }) {
             return `<div class="cards">${items.map(([k, v]) => `<article class="stat"><span>${esc(k)}</span><strong>${esc(v)}</strong></article>`).join('')}</div>`;
         }
         async function render(c, n) {
+            if (n === 'Kendaraan')
+                return kendaraan(c);
             if (configs[n])
                 return master(c, n);
             if (n === 'Log aktivitas') {

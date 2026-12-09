@@ -1,8 +1,11 @@
+
 CREATE DATABASE IF NOT EXISTS parkir CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE parkir;
 
 -- Keenam tabel mengikuti skema P2-SPK halaman 2.
--- token_version adalah kolom tambahan untuk mencabut token saat logout.
+-- token_version digunakan untuk mencabut token.
+-- boleh_hapus_baru digunakan untuk validasi hapus permanen akun baru.
+
 CREATE TABLE IF NOT EXISTS tb_user (
   id_user INT AUTO_INCREMENT PRIMARY KEY,
   nama_lengkap VARCHAR(50) NOT NULL,
@@ -10,7 +13,8 @@ CREATE TABLE IF NOT EXISTS tb_user (
   password VARCHAR(255) NOT NULL,
   role ENUM('admin', 'petugas', 'owner') NOT NULL,
   status_aktif TINYINT(1) NOT NULL DEFAULT 1,
-  token_version INT NOT NULL DEFAULT 0
+  token_version INT NOT NULL DEFAULT 0,
+  boleh_hapus_baru TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS tb_tarif (

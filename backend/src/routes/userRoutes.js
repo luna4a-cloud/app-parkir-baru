@@ -13,7 +13,8 @@ const {
   getUser,
   createUser,
   updateUser,
-  deleteUser
+  deleteUser,
+  deletePermanent
 } = require("../controllers/userController");
 
 // Semua endpoint hanya untuk Admin
@@ -32,6 +33,7 @@ router.post("/", createUser);
 router.put("/:id", updateUser);
 
 // Menonaktifkan user
+router.delete("/:id/permanent", deletePermanent);
 router.delete("/:id", deleteUser);
 
 module.exports = router;

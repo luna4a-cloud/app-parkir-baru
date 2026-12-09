@@ -6,11 +6,7 @@ Backend Aplikasi Parkir merupakan sistem pengelolaan parkir berbasis REST API ya
 
 Proyek ini dibuat berdasarkan dokumen P2-SPK dan Swimlane Diagram Aplikasi Parkir.
 
-Sistem memiliki tiga role pengguna, yaitu:
-
-- **Admin:** Mengelola data User, Tarif Parkir, Area Parkir, Kendaraan, dan Log Aktivitas.
-- **Petugas:** Mengelola transaksi kendaraan masuk dan keluar, membuat karcis, menghitung biaya parkir, memvalidasi pembayaran, serta menghasilkan data struk parkir.
-- **Owner:** Melihat rekap transaksi dan pendapatan parkir berdasarkan periode tertentu.
+  
 
 Pengembangan dilakukan dalam empat sprint.
 

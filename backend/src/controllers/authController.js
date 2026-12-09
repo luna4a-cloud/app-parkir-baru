@@ -18,6 +18,12 @@ async function login(req, res, next) {
     if (!valid || !user.status_aktif) {
       return res.status(401).json({ message: 'Username atau password salah, atau akun nonaktif' });
     }
+    // UPDATE atomik: login dan penghapusan akun tidak dapat sama-sama berhasil.
+    const [marked] = await pool.execute(
+      'UPDATE tb_user SET boleh_hapus_baru = 0 WHERE id_user = ? AND status_aktif = 1 AND token_version = ? AND password = ?',
+      [user.id_user, user.token_version, user.password]
+    );
+    if (!marked.affectedRows) return res.status(401).json({ message: 'Akun berubah, silakan login kembali' });
     const token = jwt.sign(
       { sub: String(user.id_user), ver: user.token_version },
       process.env.JWT_SECRET,

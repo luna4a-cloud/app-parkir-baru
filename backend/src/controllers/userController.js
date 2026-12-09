@@ -5,7 +5,10 @@ const logActivity = require("../utils/logActivity");
 const ROLES = ["admin", "petugas", "owner"];
 
 const PUBLIC_FIELDS =
-  "id_user, nama_lengkap, username, role, status_aktif";
+  `id_user, nama_lengkap, username, role, status_aktif,
+  (boleh_hapus_baru = 1 AND NOT EXISTS (SELECT 1 FROM tb_transaksi t WHERE t.id_user = tb_user.id_user)
+   AND NOT EXISTS (SELECT 1 FROM tb_kendaraan k WHERE k.id_user = tb_user.id_user)
+   AND NOT EXISTS (SELECT 1 FROM tb_log_aktivitas l WHERE l.id_user = tb_user.id_user)) AS bisa_hapus`;
 
 function validId(raw) {
   const value = Number(raw);
@@ -165,7 +168,8 @@ async function listUsers(req, res, next) {
     res.json({
       data: rows.map(user => ({
         ...user,
-        status_aktif: !!user.status_aktif
+        status_aktif: !!user.status_aktif,
+        bisa_hapus: !!user.bisa_hapus
       })),
       pagination: {
         page,
@@ -205,7 +209,8 @@ async function getUser(req, res, next) {
     res.json({
       data: {
         ...rows[0],
-        status_aktif: !!rows[0].status_aktif
+        status_aktif: !!rows[0].status_aktif,
+        bisa_hapus: !!rows[0].bisa_hapus
       }
     });
   } catch (error) {
@@ -240,8 +245,8 @@ async function createUser(req, res, next) {
     const [result] = await pool.execute(
       `INSERT INTO tb_user
        (nama_lengkap, username, password,
-        role, status_aktif)
-       VALUES (?, ?, ?, ?, ?)`,
+        role, status_aktif, boleh_hapus_baru)
+       VALUES (?, ?, ?, ?, ?, 1)`,
       [
         nama_lengkap.trim(),
         username,
@@ -417,7 +422,8 @@ async function updateUser(req, res, next) {
       message: "User berhasil diperbarui",
       data: {
         ...rows[0],
-        status_aktif: !!rows[0].status_aktif
+        status_aktif: !!rows[0].status_aktif,
+        bisa_hapus: !!rows[0].bisa_hapus
       }
     });
   } catch (error) {
@@ -502,10 +508,54 @@ async function deleteUser(req, res, next) {
   }
 }
 
+// DELETE /api/users/:id/permanent
+async function deletePermanent(req, res, next) {
+  const id = validId(req.params.id);
+  if (!id) return res.status(400).json({ message: "ID user tidak valid" });
+  if (id === Number(req.user.id_user)) {
+    return res.status(403).json({ message: "Tidak boleh menghapus akun sendiri" });
+  }
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    // Kunci akun admin aktif dan akun target sebelum memeriksa kelayakan.
+    const [admins] = await conn.query("SELECT id_user FROM tb_user WHERE role = 'admin' AND status_aktif = 1 FOR UPDATE");
+    const [rows] = await conn.execute("SELECT id_user, role, status_aktif, boleh_hapus_baru FROM tb_user WHERE id_user = ? FOR UPDATE", [id]);
+    const reject = async (status, message) => {
+      await conn.rollback();
+      return res.status(status).json({ message });
+    };
+    if (!rows.length) return await reject(404, "User tidak ditemukan");
+    const target = rows[0];
+    if (target.role === 'admin' && target.status_aktif && admins.length <= 1) {
+      return await reject(409, "Admin aktif terakhir tidak boleh dihapus");
+    }
+    if (!target.boleh_hapus_baru) return await reject(409, "Akun lama atau sudah pernah login tidak dapat dihapus permanen");
+    const [result] = await conn.execute(`DELETE FROM tb_user WHERE id_user = ? AND boleh_hapus_baru = 1
+      AND NOT EXISTS (SELECT 1 FROM tb_transaksi WHERE id_user = ?)
+      AND NOT EXISTS (SELECT 1 FROM tb_kendaraan WHERE id_user = ?)
+      AND NOT EXISTS (SELECT 1 FROM tb_log_aktivitas WHERE id_user = ?)`, [id, id, id, id]);
+    if (!result.affectedRows) return await reject(409, "Pengguna memiliki data atau aktivitas terkait");
+    await conn.execute("INSERT INTO tb_log_aktivitas (id_user, aktivitas) VALUES (?, ?)", [req.user.id_user, `Hapus permanen user #${id}`]);
+    await conn.commit();
+    return res.json({ message: "Pengguna berhasil dihapus permanen" });
+  } catch (error) {
+    if (conn) await conn.rollback();
+    if (error.code === 'ER_ROW_IS_REFERENCED_2' || error.code === 'ER_ROW_IS_REFERENCED') {
+      return res.status(409).json({ message: "Pengguna memiliki data terkait dan tidak dapat dihapus" });
+    }
+    next(error);
+  } finally {
+    if (conn) conn.release();
+  }
+}
+
 module.exports = {
   listUsers,
   getUser,
   createUser,
   updateUser,
-  deleteUser
+  deleteUser,
+  deletePermanent
 };
