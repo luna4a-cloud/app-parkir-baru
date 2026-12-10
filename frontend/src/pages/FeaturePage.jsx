@@ -381,8 +381,34 @@ export default function FeaturePage({ name }) {
             });
             await refresh();
         }
-        function exit(c) {
-            c.innerHTML = `<article><h2>Cari karcis kendaraan</h2><form id="search" class="inline"><label>Nomor karcis<input name="nomor" required></label><button class="primary">Cari karcis</button></form></article><div id="result"></div>`;
+        async function exit(c) {
+            c.innerHTML = `<article><h2>Cari karcis kendaraan</h2><form id="search" class="inline"><label>Nomor karcis<input name="nomor" required></label><button class="primary">Cari karcis</button></form></article><div id="result"></div><article><div class="sectionhead"><h2>Daftar kendaraan aktif</h2><button id="active-refresh" class="secondary">Muat ulang</button></div><form id="active-filter" class="inline"><label>Cari kendaraan<input name="search" placeholder="Plat nomor atau nomor karcis"></label><button class="primary">Cari</button></form><div id="active-list"></div></article>`;
+            let activeSearch = '', activePage = 1, activeRequest = 0;
+            async function loadActive(page = 1) {
+                const request = ++activeRequest;
+                const target = c.querySelector('#active-list');
+                if (!target) return;
+                target.textContent = 'Memuat kendaraan...';
+                try {
+                    const d = await api('/transaksi/aktif?' + new URLSearchParams({page, search: activeSearch}));
+                    if (request !== activeRequest || !target.isConnected) return;
+                    if (page > 1 && !d.data.length) return loadActive(page - 1);
+                    activePage = page;
+                    target.innerHTML = `<p class="muted">${esc(d.pagination.total)} kendaraan aktif</p><div class="tablewrap"><table><thead><tr><th>Nomor karcis</th><th>Plat nomor</th><th>Jenis kendaraan</th><th>Waktu masuk</th><th>Aksi</th></tr></thead><tbody>${d.data.map((v,i) => `<tr><td>${esc(v.nomor_karcis)}</td><td>${esc(v.plat_nomor)}</td><td>${esc(v.jenis_kendaraan)}</td><td>${esc(v.waktu_masuk)}</td><td><button class="secondary" data-pick="${i}">Pilih</button></td></tr>`).join('') || '<tr><td colspan="5">Tidak ada kendaraan aktif.</td></tr>'}</tbody></table></div><div class="pager"><button id="active-prev" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button> Halaman ${page} <button id="active-next" ${page >= d.pagination.total_halaman ? 'disabled' : ''}>Berikutnya</button></div>`;
+                    target.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => {
+                        const form = c.querySelector('#search');
+                        const submit = form.querySelector('button');
+                        if (submit.disabled) return;
+                        form.elements.nomor.value = d.data[Number(button.dataset.pick)].nomor_karcis;
+                        form.requestSubmit(submit);
+                        form.scrollIntoView({behavior: 'smooth', block: 'start'});
+                    });
+                    target.querySelector('#active-prev').onclick = () => loadActive(page - 1);
+                    target.querySelector('#active-next').onclick = () => loadActive(page + 1);
+                } catch (e) { if (request === activeRequest && target.isConnected) target.textContent = e.message; }
+            }
+            bind('active-filter', async f => { activeSearch = f.get('search').trim(); await loadActive(); });
+            c.querySelector('#active-refresh').onclick = () => loadActive(activePage);
             bind('search', async (f) => {
                 const nomor = f.get('nomor').trim(), path = '/transaksi/karcis/' + encodeURIComponent(nomor), out = c.querySelector('#result');
                 out.innerHTML = '';
@@ -415,6 +441,7 @@ export default function FeaturePage({ name }) {
                             notice(document.querySelector('#msg'), d.message, true);
                             e.target.textContent = 'Kendaraan keluar';
                             p.querySelector('.notice').textContent = 'Transaksi selesai · slot kembali kosong';
+                            await loadActive(activePage);
                         }
                         catch (err) {
                             e.target.disabled = false;
@@ -433,9 +460,13 @@ export default function FeaturePage({ name }) {
                 if (b.status_pembayaran === 'lunas')
                     await paid();
             });
+            await loadActive();
         }
         async function report(c) {
-            c.innerHTML = `<article><h2>Periode laporan</h2><form id="filter" class="inline"><label>Tanggal mulai<input type="date" name="tanggal_mulai"></label><label>Tanggal selesai<input type="date" name="tanggal_selesai"></label><button class="primary">Tampilkan</button></form></article><div id="report"></div>`;
+            const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+            c.innerHTML = `<article><h2>Periode laporan</h2><form id="filter" class="inline"><label>Tanggal mulai<input type="date" name="tanggal_mulai" max="${today()}"></label><label>Tanggal selesai<input type="date" name="tanggal_selesai" max="${today()}"></label><button class="primary">Tampilkan</button></form></article><div id="report"></div>`;
+            const dateForm = c.querySelector('#filter');
+            dateForm.addEventListener('focusin', () => { for (const input of dateForm.querySelectorAll('input[type=date]')) input.max = today(); });
             let q = '';
             async function load(page = 1) {
                 const [r, t] = await Promise.all([api('/laporan/rekap?' + q), api('/laporan/transaksi?' + q + '&page=' + page + '&limit=10')]);
@@ -455,6 +486,7 @@ export default function FeaturePage({ name }) {
                     out.querySelector('#' + id).onclick = () => load(p).catch(e => notice(document.querySelector('#msg'), e.message));
             }
             bind('filter', async (f) => {
+                if ([f.get('tanggal_mulai'), f.get('tanggal_selesai')].some(v => v && v > today())) throw Error('Tanggal laporan tidak boleh melebihi hari ini.');
                 if (Boolean(f.get('tanggal_mulai')) !== Boolean(f.get('tanggal_selesai')))
                     throw Error('Isi kedua tanggal atau kosongkan keduanya.');
                 if (f.get('tanggal_mulai') && f.get('tanggal_mulai') > f.get('tanggal_selesai'))

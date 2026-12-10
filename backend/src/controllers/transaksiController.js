@@ -842,7 +842,30 @@ async function getStruk(req, res, next) {
 // EXPORT CONTROLLER
 // ==========================================
 
+async function getKendaraanAktif(req, res, next) {
+  try {
+    const page = Number(req.query.page || 1);
+    const limit = 10;
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1000000) {
+      return res.status(400).json({ message: "Halaman tidak valid" });
+    }
+    const search = String(req.query.search || "").trim().toUpperCase().slice(0, 50);
+    const filter = " WHERE t.status = 'masuk' AND (LOCATE(?, t.nomor_karcis) > 0 OR LOCATE(?, k.plat_nomor) > 0)";
+    const join = " FROM tb_transaksi t JOIN tb_kendaraan k ON k.id_kendaraan = t.id_kendaraan";
+    const args = [search, search.replace(/\s/g, "")];
+    const [[count]] = await pool.execute("SELECT COUNT(*) AS total" + join + filter, args);
+    const [rows] = await pool.execute(
+      "SELECT t.id_parkir, t.nomor_karcis, k.plat_nomor, k.jenis_kendaraan, t.waktu_masuk" + join + filter +
+      " ORDER BY t.waktu_masuk DESC, t.id_parkir DESC LIMIT 10 OFFSET " + ((page - 1) * limit), args
+    );
+    return res.json({ data: rows, pagination: { total: Number(count.total), total_halaman: Math.ceil(Number(count.total) / limit) } });
+  } catch (error) {
+    return tanganiError(error, res, next);
+  }
+}
+
 module.exports = {
+  getKendaraanAktif,
   getSlotParkir,
   parkirMasuk,
   getKarcis,

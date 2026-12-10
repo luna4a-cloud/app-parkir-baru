@@ -9,6 +9,7 @@ const allowRoles = require(
 );
 
 const {
+  getKendaraanAktif,
   getSlotParkir,
   parkirMasuk,
   getKarcis,
@@ -23,6 +24,7 @@ router.use(requireAuth, allowRoles("petugas"));
 
 // Melihat slot parkir
 router.get("/slot", getSlotParkir);
+router.get("/aktif", getKendaraanAktif);
 
 // Transaksi parkir masuk
 router.post("/masuk", parkirMasuk);
